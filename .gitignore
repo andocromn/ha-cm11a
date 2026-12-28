@@ -1,0 +1,14 @@
+# Personal notes and settings
+CLAUDE.local.md
+.claude/
+
+# Local settings, captures and logs from a real house
+/local/
+*.capture
+*.log
+
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
