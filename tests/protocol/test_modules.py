@@ -285,6 +285,22 @@ def test_wall_switch_that_returns_to_its_last_level():
     run(go())
 
 
+def test_record_says_nothing_about_an_unheard_module():
+    """The lamp is on, but the CM11A never heard of it."""
+
+    async def go():
+        house = light("jumps")
+        house.real.level = 0.7
+        house.module.on, house.module.on_certain = None, False
+        async with house.running():
+            house.tracker.record(await house.cm11a.read_status())
+            assert not house.module.on_certain
+            await house.do("set_level", 0.3)
+            assert abs(house.real.current - 0.3) <= STEP * 1.5
+
+    run(go())
+
+
 def test_record_from_the_cm11a():
     async def go():
         house = light("jumps")

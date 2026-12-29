@@ -212,8 +212,8 @@ class Tracker:
             return ()
         targets = self.selected(house)
         for address in targets:
-            if (module := self.modules.get(address)) is not None:
-                module.apply(function, amount, heard)
+            if (target := self.modules.get(address)) is not None:
+                target.apply(function, amount, heard)
         return targets
 
     def preset(self, address: Address, level: int) -> None:
@@ -241,6 +241,11 @@ class Tracker:
             return targets
         return self.function(heard.house, heard.function, heard.amount, heard=True)
 
+    def doubt_all(self) -> None:
+        """Commands may have been missed, or modules may have lost power."""
+        for module in self.modules.values():
+            module.doubt()
+
     def record(self, status: Status) -> None:
         """Take in the CM11A's own record of one house code."""
         if status.after_reset:
@@ -249,9 +254,13 @@ class Tracker:
             if address.house != status.house:
                 continue
             on = address.unit in status.on
+            # "Off" can also mean that it never heard anything about the unit.
+            news = on or module.on is not None
             module.report(on)
+            module.on_certain = news
             if (
                 on
+                and not module.level_certain
                 and address.unit not in status.dimmed
                 and module.profile.kind is Kind.RELATIVE
             ):

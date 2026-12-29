@@ -1,0 +1,39 @@
+send_command:
+  fields:
+    house_code:
+      required: true
+      selector:
+        select:
+          options: [A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P]
+    unit_codes:
+      example: "[1, 2]"
+      selector:
+        select:
+          multiple: true
+          options: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16"]
+    command:
+      required: true
+      selector:
+        select:
+          translation_key: command
+          options:
+            - "on"
+            - "off"
+            - dim
+            - bright
+            - set_level
+            - all_units_off
+            - all_lights_on
+            - all_lights_off
+            - status_request
+            - hail_request
+    amount:
+      selector:
+        number:
+          min: 0
+          max: 100
+          unit_of_measurement: "%"
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: cm11a

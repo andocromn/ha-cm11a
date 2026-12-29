@@ -179,6 +179,7 @@ class CM11A:
         timing: Timing | None = None,
         on_heard: Callable[[Heard], None] | None = None,
         on_macro: Callable[[int], None] | None = None,
+        on_power_cut: Callable[[], None] | None = None,
         on_closed: Callable[[], None] | None = None,
     ) -> None:
         """Prepare a connection. Nothing is opened yet."""
@@ -188,6 +189,7 @@ class CM11A:
         self._timing = timing or Timing()
         self._on_heard = on_heard
         self._on_macro = on_macro
+        self._on_power_cut = on_power_cut
         self._on_closed = on_closed
         self._writer: Writer | None = None
         self._received = bytearray()
@@ -302,6 +304,8 @@ class CM11A:
             self.power_failures += 1
             _LOGGER.info("The CM11A lost power and asked for the time")
             await self._set_clock()
+            if self._on_power_cut is not None:
+                self._on_power_cut()
         elif byte == MACRO_RAN:
             high = await self._read(self._timing.upload)
             low = await self._read(self._timing.upload)
