@@ -1,6 +1,7 @@
 {
   "domain": "cm11a",
   "name": "X10 CM11A",
+  "categories": ["hubs_protocols"],
   "codeowners": ["@andocromn"],
   "config_flow": true,
   "connectivity": ["x10"],
