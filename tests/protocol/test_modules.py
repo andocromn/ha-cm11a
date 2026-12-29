@@ -301,6 +301,18 @@ def test_record_says_nothing_about_an_unheard_module():
     run(go())
 
 
+def test_record_may_leave_out_exact_levels():
+    async def go():
+        async with light("exact").running() as house:
+            await house.do("set_level", 0.4)
+            house.module.restore(True, 0.4)  # as after a restart
+            house.tracker.record(await house.cm11a.read_status())
+            assert house.module.on is True
+            assert not house.module.on_certain
+
+    run(go())
+
+
 def test_record_from_the_cm11a():
     async def go():
         house = light("jumps")

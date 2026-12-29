@@ -254,6 +254,10 @@ class Tracker:
             if address.house != status.house:
                 continue
             on = address.unit in status.on
+            if not on and module.on and module.profile.kind is Kind.EXACT:
+                # The record may leave out "go to this level" commands, so it
+                # can't be trusted to know that this light is on.
+                continue
             # "Off" can also mean that it never heard anything about the unit.
             news = on or module.on is not None
             module.report(on)
