@@ -57,16 +57,52 @@ From the published protocol document; phase 5 checks these on a real one.
 ### What X10 can't do
 
 - **Most modules never report back,** so states are Home Assistant's best guess, and are marked that
-  way. Commands heard from remotes update them.
-- **Dimming is relative:** "a bit dimmer", in 22 steps, not "to 40%". The integration keeps track
-  of the level, and it can drift. Full brightness brings it back in line.
+  way.
+- **Remotes make that worse.** Their commands go straight to the module. If a remote sends six dims and
+  the CM11A hears two, the lamp may be at 50% while Home Assistant shows 89%, with no sign of a problem.
+- **Dimming is relative on many modules:** "a bit dimmer", in 22 steps, not "to 40%".
 - **It is slow,** and signals can be lost between circuits or in surge protectors and UPSs.
 
 The README says all this plainly.
 
+### Keeping track of state
+
+Nothing can detect a missed command on a module that can't report back. So the integration tracks what
+it can, and sets levels in ways that don't depend on the old level being right.
+
+**What the CM11A remembers.** It keeps on, off and "dimmed" for the 16 units of one house code, and
+`0x8B` reads that back. It does not keep a level, and it misses whatever it didn't hear. Heyu's
+`info` command shows this record; Heyu tracks levels for every house code itself, separately.
+
+**What the integration does:**
+
+- **Tracks every house code** from commands sent and heard, including how far each heard dim went.
+- **Reads the CM11A's record at startup,** to catch on and off commands from while Home Assistant was
+  down. This covers the one house code it watches, which is chosen during setup. Setting the clock must
+  not clear that record or change its house code.
+- **Marks a level as uncertain** after a remote dims or brightens the light, or after a restart. This
+  shows as an attribute on the light.
+- **Asks modules that can answer.** A device marked "two-way" is sent a status request at startup and
+  after a remote uses it. The first version reads on and off replies; reading levels comes later.
+
+**How a level is set,** by the type chosen for each light:
+
+| Type                   | Examples                                           | Setting 40%                                                           |
+| ---------------------- | -------------------------------------------------- | --------------------------------------------------------------------- |
+| Accepts exact levels   | LM465 and WS467 redesigned around 2007, LM14A      | One "go to this level" command (extended code). A wrong old level doesn't matter |
+| Relative only          | The original LM465 and WS467                       | Dims or brightens from the tracked level. If that is uncertain, it dims fully first and then brightens to 40% |
+
+- Dimming fully first gives a known starting point, but the lamp visibly dips. Each relative light can
+  do this only when uncertain (the default), always, or never.
+- "When uncertain" can't catch a command that wasn't heard at all. "Always" covers that.
+- If even on or off is uncertain, it sends "off" first, because a dim sent to an original module that is
+  off takes it to full brightness.
+- The redesigned modules have the same model numbers as the originals. Setup offers a test: send an
+  extended "on" and "off", and ask whether the lamp responded. Only the redesigned ones do.
+
 ### Turning on at a set brightness
 
-Asking for 40% on a lamp that is off could mean a flash to full brightness first, because X10 has no
+This is for relative-only modules; the others go straight to a level. Asking for 40% on a lamp that is off could mean a flash to full brightness first, because X10 has no
 "on at 40%" command. The way round it: send **on**, not a brightness command. The module then fades up
 slowly, and a **dim** sent partway stops it before it reaches full.
 
@@ -76,6 +112,8 @@ slowly, and a **dim** sent partway stops it before it reaches full.
   between, the lamp could be missed, so nothing else is sent until both are done.
 - Sending a command takes time on the wiring, so there is a lowest level this can stop at. Below it,
   the integration stops the fade as early as it can and then dims the rest of the way.
+- Heyu's notes time the fade on a redesigned LM465 at about two seconds. If the others are similar, low
+  levels will need the extra dimming above.
 - **Not every module may fade up.** For one that jumps straight to full, the setting stays off and the
   integration sends "on" and then dims. The README says that lamp will flash.
 - The remembered level is an estimate after either method.
@@ -93,6 +131,7 @@ Also:
 
 - "All lights on" and "all units off", sent and heard.
 - An action to send any standard X10 command, for unusual modules.
+- Exact levels, uncertain-level handling, and on/off replies from two-way modules, as described above.
 - States remembered across a restart; devices shown as unavailable when the CM11A is unplugged,
   and reconnected on their own.
 - A diagnostics download, for bug reports.
@@ -101,7 +140,9 @@ Later items are in `docs/PRODUCTION-READINESS.md`.
 
 ## Testing
 
-- **Simulated lamp modules,** both the kind that fades up and the kind that jumps to full.
+- **Simulated lamp modules,** covering exact-level, relative-only, fade-up, jump-to-full and two-way.
+- **Missed commands:** a simulated remote whose dims reach the lamp but only partly reach the CM11A.
+  Tests check that the next level set still ends up right.
 - **A simulated CM11A** covers normal use and the awkward cases: bad checksums, power-cut requests,
   signals arriving mid-command, unplugging, and a CM11A that stops answering.
 - **Tests run inside a real Home Assistant test setup,** against its current release.
@@ -125,13 +166,15 @@ Later items are in `docs/PRODUCTION-READINESS.md`.
 
 1. **Protocol and simulator,** with tests. Confirm which network addresses `serialx` opens, and read
    the Marketplace's publishing guide in full.
-2. **Connection and lights:** on-screen setup, lights and switches, queue, power-cut recovery,
-   reconnecting.
-3. **Receiving:** state updates from remotes, button events, motion sensors, "all" commands.
+2. **Connection and lights:** on-screen setup, lights and switches, both ways of setting a level, queue,
+   power-cut recovery, reconnecting.
+3. **Receiving:** state updates from remotes, uncertain levels, the CM11A's record, two-way replies,
+   button events, motion sensors, "all" commands.
 4. **Ready to publish:** README, icon, diagnostics, translations file, GitHub Actions.
 5. **Real hardware,** each step with the owner's OK: read the CM11A's status, then one lamp module,
    then dimming, a remote, unplugging, and a power cut. Time the fade on each kind of lamp module, and
-   check that a dim stops it. Corrections go back into the simulator.
+   check that a dim stops it. Find out which modules accept exact levels, and dim one
+   from a remote to see how much the CM11A hears. Corrections go back into the simulator.
 6. **Release 0.1** on GitHub as a test version, then submit it to the Marketplace and HACS.
 
 Phases 1 to 4 need no hardware. Phase 5 needs a CM11A with its serial cable, an RS-232 adapter or
@@ -148,6 +191,9 @@ ESP32 with a level converter, and a lamp module.
 
 - [CM11A protocol](http://www.heyu.org/docs/protocol.txt)
 - [New integrations go to the Marketplace](https://developers.home-assistant.io/blog/2026/12/01/new-integrations-go-to-the-marketplace/)
+- [Heyu's notes on the redesigned LM465](http://www.heyu.org/docs/New_LM465.txt) and
+  [WS467](http://www.heyu.org/docs/New_WS467.txt)
+- [Heyu's manual](https://github.com/HeyuX10Automation/heyu), read for facts only; no code is copied
 - [HACS requirements for integrations](https://www.hacs.xyz/docs/publish/integration/)
 - [Home Assistant's `x10` integration](https://www.home-assistant.io/integrations/x10)
 - [`serialx`](https://pypi.org/project/serialx/)

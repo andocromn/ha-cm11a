@@ -10,3 +10,4 @@
 | 6   | 2026-12-28 | `CLAUDE.md` is public and written for this project, with nothing about private systems | Owner's choice |
 | 7   | 2026-12-28 | The first version covers what plan 0001 lists            | Owner's choice |
 | 8   | 2026-12-28 | Turning on at a set brightness sends "on", then a dim to stop the fade partway | Owner's experience: "on" fades up slowly and a dim interrupts it. Avoids a flash to full. To be confirmed per module in phase 5 |
+| 9   | 2026-12-28 | Levels are set exactly where the module allows it; otherwise uncertain levels are re-found by dimming fully first | Owner's experience: remotes bypass the CM11A, which can miss commands, so a tracked level can't be trusted. Proposed, pending approval of plan 0001 |
