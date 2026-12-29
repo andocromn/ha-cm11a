@@ -1,6 +1,7 @@
 # Plan 0001: an X10 CM11A integration for Home Assistant
 
-Status: ready for the owner's approval.
+Status: approved 2026-12-28. Phases 1 to 4 are built and tested against a simulated CM11A. Phases 5 and 6
+are not started.
 
 ## Goal
 
@@ -36,7 +37,8 @@ The integration takes any address `serialx` can open:
   A passed-through adapter ties the virtual machine to that host.
 - **ESPHome serial proxy:** an ESP32 with an RS-232 level converter, over Wi-Fi. The CM11A can then
   sit at whichever outlet works best, and nothing ties Home Assistant to a host.
-- **Serial over the network** from another computer, if phase 1 confirms `serialx` supports it.
+- **Serial over the network** from another computer. `serialx` opens `socket://`, `tcp://` and
+  `rfc2217://` addresses.
 
 ### How the CM11A behaves
 
@@ -79,7 +81,8 @@ it can, and sets levels in ways that don't depend on the old level being right.
 - **Tracks every house code** from commands sent and heard, including how far each heard dim went.
 - **Reads the CM11A's record at startup,** to catch on and off commands from while Home Assistant was
   down. This covers the one house code it watches, which is chosen during setup. Setting the clock must
-  not clear that record or change its house code.
+  not clear that record or change its house code. An "off" in the record is ignored for a light that
+  accepts exact levels, because the record may leave out the commands that set them.
 - **Marks a level as uncertain** after a remote dims or brightens the light, or after a restart. This
   shows as an attribute on the light.
 - **Asks modules that can answer.** A device marked "two-way" is sent a status request at startup and
@@ -164,17 +167,20 @@ Later items are in `docs/PRODUCTION-READINESS.md`.
 
 ## Phases
 
-1. **Protocol and simulator,** with tests. Confirm which network addresses `serialx` opens, and read
+1. (Done) **Protocol and simulator,** with tests. Confirm which network addresses `serialx` opens, and read
    the Marketplace's publishing guide in full.
-2. **Connection and lights:** on-screen setup, lights and switches, both ways of setting a level, queue,
+2. (Done) **Connection and lights:** on-screen setup, lights and switches, both ways of setting a level, queue,
    power-cut recovery, reconnecting.
-3. **Receiving:** state updates from remotes, uncertain levels, the CM11A's record, two-way replies,
+3. (Done) **Receiving:** state updates from remotes, uncertain levels, the CM11A's record, two-way replies,
    button events, motion sensors, "all" commands.
-4. **Ready to publish:** README, icon, diagnostics, translations file, GitHub Actions.
+4. (Done) **Ready to publish:** README, icon, diagnostics, translations file, GitHub Actions.
 5. **Real hardware,** each step with the owner's OK: read the CM11A's status, then one lamp module,
    then dimming, a remote, unplugging, and a power cut. Time the fade on each kind of lamp module, and
    check that a dim stops it. Find out which modules accept exact levels, and dim one
-   from a remote to see how much the CM11A hears. Corrections go back into the simulator.
+   from a remote to see how much the CM11A hears. Also check these, which
+   the protocol document leaves unclear: whether the CM11A's record includes commands it sent itself and
+   exact-level commands, how it reports a heard extended command, whether it answers when its clock is
+   set, and which half of a status byte holds the house code. Corrections go back into the simulator.
 6. **Release 0.1** on GitHub as a test version, then submit it to the Marketplace and HACS.
 
 Phases 1 to 4 need no hardware. Phase 5 needs a CM11A with its serial cable, an RS-232 adapter or

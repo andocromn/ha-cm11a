@@ -1,0 +1,25 @@
+{
+  "entity": {
+    "button": {
+      "all_lights_on": {
+        "default": "mdi:lightbulb-group"
+      },
+      "all_lights_off": {
+        "default": "mdi:lightbulb-group-off"
+      },
+      "all_units_off": {
+        "default": "mdi:power-off"
+      }
+    },
+    "event": {
+      "remote": {
+        "default": "mdi:remote"
+      }
+    }
+  },
+  "services": {
+    "send_command": {
+      "service": "mdi:home-lightning-bolt"
+    }
+  }
+}

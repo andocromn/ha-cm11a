@@ -1,0 +1,317 @@
+{
+  "title": "X10 CM11A",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect a CM11A",
+        "description": "The CM11A must be plugged into an outlet and connected by its serial cable. Checking for it does not send anything over your wiring.",
+        "data": {
+          "port": "Port",
+          "house_code": "House code to watch"
+        },
+        "data_description": {
+          "port": "The serial port the CM11A is on. A network address such as `socket://host:port` or `esphome://…` works too.",
+          "house_code": "The CM11A remembers what was switched on and off for one house code. Pick the one most of your devices use."
+        }
+      },
+      "reconfigure": {
+        "title": "Change the connection",
+        "description": "If you change the house code, the CM11A's clock is set and its record of the old house code is lost. Your X10 devices keep their own house codes.",
+        "data": {
+          "port": "Port",
+          "house_code": "House code to watch"
+        },
+        "data_description": {
+          "port": "The serial port the CM11A is on. A network address such as `socket://host:port` or `esphome://…` works too.",
+          "house_code": "The CM11A remembers what was switched on and off for one house code. Pick the one most of your devices use."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "The port could not be opened. Check that it exists and that nothing else uses it.",
+      "bad_port": "That is not a port or an address that can be opened.",
+      "no_answer": "The port works, but no CM11A answered. Check the cable, and that the CM11A is plugged in."
+    },
+    "abort": {
+      "already_configured": "This port is already set up.",
+      "reconfigure_successful": "The connection was changed."
+    }
+  },
+  "config_subentries": {
+    "light": {
+      "entry_type": "Light",
+      "initiate_flow": {
+        "user": "Add light",
+        "reconfigure": "Change light"
+      },
+      "abort": {
+        "reconfigure_successful": "The device was changed."
+      },
+      "error": {
+        "address_taken": "Another device here already uses this address.",
+        "test_failed": "The test could not be sent. Check that the CM11A is connected."
+      },
+      "step": {
+        "user": {
+          "title": "Add light",
+          "description": "A lamp module or a dimming wall switch.",
+          "data": {
+            "name": "Name",
+            "house_code": "House code",
+            "unit_code": "Unit code",
+            "module_type": "Type of module"
+          },
+          "data_description": {
+            "house_code": "The letter, A to P, set on the device.",
+            "unit_code": "The number, 1 to 16, set on the device.",
+            "module_type": "Modules made since about 2007 can go straight to a brightness, with the same model numbers as older ones. If you aren't sure, test it."
+          }
+        },
+        "test": {
+          "title": "Test the module",
+          "description": "Go where you can see the lamp on {address}. When you continue, it is sent two commands that only newer modules obey: on, then off after two seconds.\n\nThe lamp should be off to begin with."
+        },
+        "test_result": {
+          "title": "What did the lamp do?",
+          "description": "If it should have turned on and off but didn't, X10 signals may not be reaching it. Check that it reacts to a remote or to ordinary commands.",
+          "menu_options": {
+            "responded": "It turned on, then off",
+            "no_response": "Nothing happened",
+            "test": "Test it again"
+          }
+        },
+        "exact": {
+          "title": "How the light behaves",
+          "data": {
+            "resumes": "Returns to its last brightness when turned on",
+            "two_way": "Reports whether it is on"
+          },
+          "data_description": {
+            "resumes": "Newer WS467 wall switches do this. Newer LM465 lamp modules go to full instead.",
+            "two_way": "Turn this on only for two-way modules, which answer when asked for their status. Most modules don't."
+          }
+        },
+        "relative": {
+          "title": "How the light behaves",
+          "data": {
+            "fades_up": "Fades up when turned on",
+            "fade_time": "Fade time",
+            "relevel": "Dim fully before setting a brightness",
+            "two_way": "Reports whether it is on"
+          },
+          "data_description": {
+            "fades_up": "Turn the lamp on with a remote and watch. If it brightens gradually, leave this on: the fade can then be stopped at the brightness you ask for. If it jumps to full, turn this off.",
+            "fade_time": "How long it takes from off to full.",
+            "relevel": "These modules only understand dimmer and brighter, and never say how bright they are. If a remote changed the light, the CM11A may have missed part of it. Dimming fully first makes the result right, but the lamp dips.",
+            "two_way": "Turn this on only for two-way modules, which answer when asked for their status. Most modules don't."
+          }
+        }
+      }
+    },
+    "switch": {
+      "entry_type": "Switch",
+      "initiate_flow": {
+        "user": "Add switch",
+        "reconfigure": "Change switch"
+      },
+      "abort": {
+        "reconfigure_successful": "The device was changed."
+      },
+      "error": {
+        "address_taken": "Another device here already uses this address."
+      },
+      "step": {
+        "user": {
+          "title": "Add switch",
+          "description": "An appliance module, or anything else that only turns on and off.",
+          "data": {
+            "name": "Name",
+            "house_code": "House code",
+            "unit_code": "Unit code",
+            "two_way": "Reports whether it is on"
+          },
+          "data_description": {
+            "house_code": "The letter, A to P, set on the device.",
+            "unit_code": "The number, 1 to 16, set on the device.",
+            "two_way": "Turn this on only for two-way modules, which answer when asked for their status. Most modules don't."
+          }
+        }
+      }
+    },
+    "motion": {
+      "entry_type": "Motion sensor",
+      "initiate_flow": {
+        "user": "Add motion sensor",
+        "reconfigure": "Change motion sensor"
+      },
+      "abort": {
+        "reconfigure_successful": "The device was changed."
+      },
+      "error": {
+        "address_taken": "Another device here already uses this address."
+      },
+      "step": {
+        "user": {
+          "title": "Add motion sensor",
+          "description": "A motion sensor whose signals reach your wiring, usually through a transceiver.",
+          "data": {
+            "name": "Name",
+            "house_code": "House code",
+            "unit_code": "Unit code",
+            "clear_after": "Clear after"
+          },
+          "data_description": {
+            "house_code": "The letter, A to P, set on the device.",
+            "unit_code": "The number, 1 to 16, set on the device.",
+            "clear_after": "How long motion shows if the sensor doesn't send \"off\". Use 0 to wait for the sensor."
+          }
+        }
+      }
+    },
+    "remote": {
+      "entry_type": "Remote button",
+      "initiate_flow": {
+        "user": "Add remote button",
+        "reconfigure": "Change remote button"
+      },
+      "abort": {
+        "reconfigure_successful": "The device was changed."
+      },
+      "error": {
+        "address_taken": "Another device here already uses this address."
+      },
+      "step": {
+        "user": {
+          "title": "Add remote button",
+          "description": "An address on a remote or keypad. It can start automations, even when no module uses the address.",
+          "data": {
+            "name": "Name",
+            "house_code": "House code",
+            "unit_code": "Unit code"
+          },
+          "data_description": {
+            "house_code": "The letter, A to P, set on the device.",
+            "unit_code": "The number, 1 to 16, set on the device."
+          }
+        }
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "all_lights_on": {
+        "name": "All lights on ({house})"
+      },
+      "all_lights_off": {
+        "name": "All lights off ({house})"
+      },
+      "all_units_off": {
+        "name": "All units off ({house})"
+      }
+    },
+    "event": {
+      "remote": {
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "on": "On",
+              "off": "Off",
+              "dim": "Dim",
+              "bright": "Bright"
+            }
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "module_type": {
+      "options": {
+        "test": "I'm not sure, test it",
+        "exact": "Newer: goes straight to a brightness",
+        "relative": "Older: only dimmer and brighter"
+      }
+    },
+    "relevel": {
+      "options": {
+        "uncertain": "When the brightness is uncertain",
+        "always": "Always",
+        "never": "Never"
+      }
+    },
+    "command": {
+      "options": {
+        "on": "On",
+        "off": "Off",
+        "dim": "Dim",
+        "bright": "Brighten",
+        "set_level": "Go to a brightness (newer modules)",
+        "all_units_off": "All units off",
+        "all_lights_on": "All lights on",
+        "all_lights_off": "All lights off",
+        "status_request": "Ask for status (two-way modules)",
+        "hail_request": "Ask whether other X10 systems are in range"
+      }
+    }
+  },
+  "services": {
+    "send_command": {
+      "name": "Send X10 command",
+      "description": "Sends a command over your wiring, for modules or uses the integration doesn't cover.",
+      "fields": {
+        "config_entry_id": {
+          "name": "CM11A",
+          "description": "Which CM11A to use. Only needed if you have several."
+        },
+        "house_code": {
+          "name": "House code",
+          "description": "The letter, A to P."
+        },
+        "unit_codes": {
+          "name": "Unit codes",
+          "description": "One or more numbers, 1 to 16. Leave empty for commands to all units or lights."
+        },
+        "command": {
+          "name": "Command",
+          "description": "What to send."
+        },
+        "amount": {
+          "name": "Amount",
+          "description": "How much to dim or brighten, or the brightness to go to."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Could not connect to the CM11A: {error}"
+    },
+    "not_connected": {
+      "message": "The CM11A is not connected."
+    },
+    "send_failed": {
+      "message": "The X10 command failed: {error}"
+    },
+    "no_interface": {
+      "message": "There is no connected CM11A to send this with."
+    },
+    "several_interfaces": {
+      "message": "There are several CM11As. Say which one to use."
+    },
+    "units_needed": {
+      "message": "This command needs at least one unit code."
+    },
+    "units_not_used": {
+      "message": "This command goes to the whole house code. Leave the unit codes empty."
+    },
+    "amount_needed": {
+      "message": "This command needs an amount."
+    }
+  },
+  "issues": {
+    "stored_macro": {
+      "title": "The CM11A runs timers or macros of its own",
+      "description": "The CM11A has timers or macros stored in it, probably from other software, and just ran one. It may switch devices without Home Assistant.\n\nThis integration never changes what is stored. To erase it, use the software that put it there."
+    }
+  }
+}

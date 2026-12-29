@@ -11,3 +11,6 @@
 | 7   | 2026-12-28 | The first version covers what plan 0001 lists            | Owner's choice |
 | 8   | 2026-12-28 | Turning on at a set brightness sends "on", then a dim to stop the fade partway | Owner's experience: "on" fades up slowly and a dim interrupts it. Avoids a flash to full. To be confirmed per module in phase 5 |
 | 9   | 2026-12-28 | Levels are set exactly where the module allows it; otherwise uncertain levels are re-found by dimming fully first | Owner's experience: remotes bypass the CM11A, which can miss commands, so a tracked level can't be trusted. Proposed, pending approval of plan 0001 |
+| 10  | 2026-12-28 | Plan 0001 is approved, for phases 1 to 4 | Owner's choice |
+| 11  | 2026-12-28 | Needs Home Assistant 2026.10 or later | Oldest release it was tested on |
+| 12  | 2026-12-28 | "Fades up when turned on" starts switched on, with a 2 second fade, for relative-only lights | Owner's experience of these modules, and Heyu's timing of a newer one. To be corrected in phase 5 |

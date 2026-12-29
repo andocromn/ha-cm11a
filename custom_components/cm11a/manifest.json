@@ -1,0 +1,16 @@
+{
+  "domain": "cm11a",
+  "name": "X10 CM11A",
+  "categories": ["hubs_protocols"],
+  "codeowners": ["@andocromn"],
+  "config_flow": true,
+  "connectivity": ["x10"],
+  "dependencies": ["usb"],
+  "documentation": "https://github.com/andocromn/ha-cm11a",
+  "integration_type": "hub",
+  "iot_class": "assumed_state",
+  "issue_tracker": "https://github.com/andocromn/ha-cm11a/issues",
+  "loggers": ["custom_components.cm11a", "serialx"],
+  "requirements": [],
+  "version": "0.1.0"
+}
